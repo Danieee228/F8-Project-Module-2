@@ -30,6 +30,10 @@
     />
     <link
       rel="stylesheet"
+      href="css/toast.css"
+    />
+    <link
+      rel="stylesheet"
       href="css/responsive.css"
     />
   </head>
@@ -561,7 +565,10 @@
           >
             <h1 class="modal-heading">Sign up to start listening</h1>
 
-            <form class="auth-form-content" novalidate>
+            <form
+              class="auth-form-content"
+              novalidate
+            >
               <div class="form-group invalid">
                 <input
                   type="email"
@@ -618,7 +625,10 @@
           >
             <h1 class="modal-heading">Log in to Spotify</h1>
 
-            <form class="auth-form-content">
+            <form
+              class="auth-form-content"
+              novalidate
+            >
               <div class="form-group invalid">
                 <input
                   type="email"
@@ -666,7 +676,7 @@
         </div>
       </div>
     </div>
-
+    <div id="toast"></div>
     <script
       src="main.js"
       type="module"

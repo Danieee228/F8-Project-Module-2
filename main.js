@@ -1,5 +1,5 @@
 import httpRequest from "./utils/httpRequest.js";
-
+import { toast } from "./utils/toast.js";
 // Auth Modal Functionality
 document.addEventListener("DOMContentLoaded", function () {
   // Get DOM elements
@@ -75,6 +75,7 @@ document.addEventListener("DOMContentLoaded", function () {
     showSignupForm();
   });
 
+  // Register
   signupForm
     .querySelector(".auth-form-content")
     .addEventListener("submit", async (e) => {
@@ -111,12 +112,88 @@ document.addEventListener("DOMContentLoaded", function () {
           credentials,
         );
         localStorage.setItem("accessToken", access_token);
+        localStorage.setItem("user", JSON.stringify(user));
+
+        toast({
+          title: "Thành công!",
+          message: "Bạn đã đăng ký thành công tài khoản.",
+          type: "success",
+        });
+
+        closeModal();
+        e.target.reset();
+        updateAuthUI();
       } catch (error) {
         if (error?.response?.error?.code === "EMAIL_EXISTS") {
           emailGroup.classList.add("invalid");
           emailGroup.querySelector(".error-message span").textContent =
             error.response.error.message;
+        } else {
+          toast({
+            title: "Thất bại!",
+            message:
+              error?.response?.error?.message ||
+              "Có lỗi xảy ra, vui lòng thử lại.",
+            type: "error",
+          });
         }
+      }
+    });
+
+  // Login
+  loginForm
+    .querySelector(".auth-form-content")
+    .addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const emailInput = document.querySelector("#loginEmail");
+      const passwordInput = document.querySelector("#loginPassword");
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      const emailGroup = emailInput.closest(".form-group");
+      const passwordGroup = passwordInput.closest(".form-group");
+
+      const isEmailEmpty = email === "";
+      const isPasswordEmpty = password === "";
+
+      emailGroup.classList.toggle("invalid", isEmailEmpty);
+      passwordGroup.classList.toggle("invalid", isPasswordEmpty);
+
+      if (isEmailEmpty || isPasswordEmpty) return;
+
+      const credentials = { email, password };
+
+      try {
+        const { user, access_token } = await httpRequest.post(
+          "auth/login",
+          credentials,
+        );
+
+        localStorage.setItem("accessToken", access_token);
+        localStorage.setItem("user", JSON.stringify(user));
+
+        toast({
+          title: "Thành công!",
+          message: "Đăng nhập thành công.",
+          type: "success",
+        });
+
+        closeModal();
+        e.target.reset();
+        updateAuthUI();
+      } catch (error) {
+        toast({
+          title: "Đăng nhập thất bại!",
+          message:
+            error?.response?.error?.message ||
+            "Email hoặc mật khẩu không chính xác.",
+          type: "error",
+        });
+
+        emailGroup.classList.add("invalid");
+        passwordGroup.classList.add("invalid");
       }
     });
 });
@@ -152,13 +229,38 @@ document.addEventListener("DOMContentLoaded", function () {
     // Close dropdown first
     userDropdown.classList.remove("show");
 
-    console.log("Logout clicked");
-    // TODO: Students will implement logout logic here
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("user");
+
+    toast({
+      title: "Đăng xuất thành công",
+      message: "Hẹn gặp lại bạn lần sau!",
+      type: "success",
+    });
+
+    updateAuthUI();
+
+    window.scrollTo(0, 0);
   });
 });
 
 // Other functionality
 document.addEventListener("DOMContentLoaded", async () => {
-  const artists = await httpRequest.get("artists");
-  console.log(artists);
+  updateAuthUI();
 });
+
+// UpdateAuth
+export function updateAuthUI() {
+  const authButtons = document.querySelector(".auth-buttons");
+  const userMenu = document.querySelector(".user-menu");
+
+  const accessToken = localStorage.getItem("accessToken");
+
+  if (accessToken) {
+    if (authButtons) authButtons.style.display = "none";
+    if (userMenu) userMenu.style.display = "flex";
+  } else {
+    if (authButtons) authButtons.style.display = "flex";
+    if (userMenu) userMenu.style.display = "none";
+  }
+}
