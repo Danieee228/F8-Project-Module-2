@@ -225,10 +225,14 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   // Handle logout button click
-  logoutBtn.addEventListener("click", function () {
+  logoutBtn.addEventListener("click", async function () {
     // Close dropdown first
     userDropdown.classList.remove("show");
-
+    try {
+      await httpRequest.post("auth/logout");
+    } catch (error) {
+      console.log(error);
+    }
     localStorage.removeItem("accessToken");
     localStorage.removeItem("user");
 
@@ -259,6 +263,24 @@ export function updateAuthUI() {
   if (accessToken) {
     if (authButtons) authButtons.style.display = "none";
     if (userMenu) userMenu.style.display = "flex";
+
+    const userStr = localStorage.getItem("user");
+    if (userStr) {
+      const user = JSON.parse(userStr);
+      const displayName = user.email.split("@")[0];
+
+      const dropdownUsername = document.getElementById("dropdownUsername");
+      if (dropdownUsername) {
+        dropdownUsername.textContent = displayName;
+      }
+      const userAvatarImg = document.querySelector("#userAvatar img");
+      if (userAvatarImg) {
+        userAvatarImg.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(
+          displayName,
+        )}&background=random&color=fff`;
+        userAvatarImg.alt = displayName;
+      }
+    }
   } else {
     if (authButtons) authButtons.style.display = "flex";
     if (userMenu) userMenu.style.display = "none";
