@@ -15,10 +15,19 @@ class HttpRequest {
       if (data) {
         _options.body = JSON.stringify(data);
       }
+      const accessToken = localStorage.getItem("accessToken");
+      if (accessToken) {
+        _options.headers.Authorization = `Bearer ${accessToken}`;
+      }
       const res = await fetch(`${this.baseUrl}${path}`, _options);
       const response = await res.json();
       if (!res.ok) {
-        throw new Error(response.message || `HTTP error: ${res.status}`);
+        const error = new Error(
+          response.message || `HTTP error: ${res.status}`,
+        );
+        error.response = response;
+        error.status = res.status;
+        throw error;
       }
       return response;
     } catch (error) {

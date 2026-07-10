@@ -561,7 +561,7 @@
           >
             <h1 class="modal-heading">Sign up to start listening</h1>
 
-            <form class="auth-form-content">
+            <form class="auth-form-content" novalidate>
               <div class="form-group invalid">
                 <input
                   type="email"
@@ -584,7 +584,10 @@
                 />
                 <div class="error-message">
                   <i class="fas fa-info-circle"></i>
-                  <span>Password must be at least 8 characters</span>
+                  <span
+                    >Password must be at least 6 characters, with uppercase,
+                    lowercase and a number</span
+                  >
                 </div>
               </div>
 

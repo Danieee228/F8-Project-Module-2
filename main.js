@@ -75,7 +75,50 @@ document.addEventListener("DOMContentLoaded", function () {
     showSignupForm();
   });
 
-  
+  signupForm
+    .querySelector(".auth-form-content")
+    .addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const emailInput = document.querySelector("#signupEmail");
+      const passwordInput = document.querySelector("#signupPassword");
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      const emailGroup = emailInput.closest(".form-group");
+      const passwordGroup = passwordInput.closest(".form-group");
+
+      // Validate
+      const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+      const isValidPassword = (value) =>
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{6,}$/.test(value);
+      const emailOk = isValidEmail(email);
+      const passwordOk = isValidPassword(password);
+
+      emailGroup.classList.toggle("invalid", !emailOk);
+      passwordGroup.classList.toggle("invalid", !passwordOk);
+
+      if (!emailOk || !passwordOk) {
+        return;
+      }
+      const credentials = {
+        email,
+        password,
+      };
+      try {
+        const { user, access_token } = await httpRequest.post(
+          "auth/register",
+          credentials,
+        );
+        localStorage.setItem("accessToken", access_token);
+      } catch (error) {
+        if (error?.response?.error?.code === "EMAIL_EXISTS") {
+          emailGroup.classList.add("invalid");
+          emailGroup.querySelector(".error-message span").textContent =
+            error.response.error.message;
+        }
+      }
+    });
 });
 
 // User Menu Dropdown Functionality
