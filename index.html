@@ -50,29 +50,129 @@
         <nav class="sidebar-nav">
           <div class="nav-section">
             <h2 class="section-title">Your Library</h2>
-            <button class="create-btn">
+            <button
+              class="create-btn"
+              data-tooltip="Tạo danh sách phát, thư mục"
+            >
               <i class="fas fa-plus"></i>
               Create
             </button>
           </div>
 
           <div class="nav-tabs">
-            <button class="nav-tab active">Playlists</button>
+            <button class="nav-tab">Playlists</button>
             <button class="nav-tab">Artists</button>
           </div>
 
           <div class="search-library">
-            <button class="search-library-btn">
-              <i class="fas fa-search"></i>
-            </button>
-            <button class="sort-btn">
-              Recents
-              <i class="fas fa-list"></i>
-            </button>
+            <div class="library-search-wrapper">
+              <button
+                class="search-library-btn"
+                id="librarySearchBtn"
+                data-tooltip="Tìm kiếm trong thư viện"
+              >
+                <i class="fas fa-search"></i>
+              </button>
+              <input
+                type="text"
+                class="library-search-input"
+                id="librarySearchInput"
+                placeholder="Tìm kiếm trong thư viện"
+              />
+            </div>
+
+            <div class="sort-dropdown">
+              <button
+                class="sort-btn"
+                id="sortBtn"
+                data-tooltip="Gần đây"
+              >
+                <span
+                  class="sort-btn-label"
+                  id="sortBtnLabel"
+                  >Gần đây</span
+                >
+                <i class="fas fa-list"></i>
+              </button>
+
+              <div
+                class="sort-menu"
+                id="sortMenu"
+              >
+                <div class="sort-menu-section">
+                  <div class="sort-menu-label">Sắp xếp theo</div>
+                  <button
+                    class="sort-option active"
+                    data-sort="recents"
+                  >
+                    Gần đây
+                    <i class="fas fa-check"></i>
+                  </button>
+                  <button
+                    class="sort-option"
+                    data-sort="recently-added"
+                  >
+                    Mới thêm gần đây
+                    <i class="fas fa-check"></i>
+                  </button>
+                  <button
+                    class="sort-option"
+                    data-sort="alphabetical"
+                  >
+                    Thứ tự chữ cái
+                    <i class="fas fa-check"></i>
+                  </button>
+                  <button
+                    class="sort-option"
+                    data-sort="creator"
+                  >
+                    Người tạo
+                    <i class="fas fa-check"></i>
+                  </button>
+                </div>
+
+                <div class="sort-menu-divider"></div>
+
+                <div class="sort-menu-section">
+                  <div class="sort-menu-label">Xem dưới dạng</div>
+                  <div class="view-mode-buttons">
+                    <button
+                      class="view-mode-btn"
+                      data-view="compact"
+                    >
+                      <i class="fas fa-bars"></i>
+                    </button>
+                    <button
+                      class="view-mode-btn active"
+                      data-view="list"
+                    >
+                      <i class="fas fa-list"></i>
+                    </button>
+                    <button
+                      class="view-mode-btn"
+                      data-view="grid-small"
+                    >
+                      <i class="fas fa-th"></i>
+                    </button>
+                    <button
+                      class="view-mode-btn"
+                      data-view="grid-large"
+                    >
+                      <i class="fas fa-th-large"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="library-content">
-            <div class="library-item active">
+            <div
+              class="library-item active"
+              data-type="playlist"
+              data-added="2026-07-01"
+              data-creator="You"
+            >
               <div class="item-icon liked-songs">
                 <i class="fas fa-heart"></i>
               </div>
@@ -80,12 +180,18 @@
                 <div class="item-title">Liked Songs</div>
                 <div class="item-subtitle">
                   <i class="fas fa-thumbtack"></i>
-                  Playlist • 3 songs
+                  <span class="subtitle-type">Playlist</span>
+                  <span class="subtitle-extra"> • 3 songs</span>
                 </div>
               </div>
             </div>
 
-            <div class="library-item">
+            <div
+              class="library-item"
+              data-type="artist"
+              data-added="2026-06-15"
+              data-creator="Đen"
+            >
               <img
                 src="placeholder.svg?height=48&width=48"
                 alt="Đen"
@@ -93,11 +199,18 @@
               />
               <div class="item-info">
                 <div class="item-title">Đen</div>
-                <div class="item-subtitle">Artist</div>
+                <div class="item-subtitle">
+                  <span class="subtitle-type">Artist</span>
+                </div>
               </div>
             </div>
 
-            <div class="library-item">
+            <div
+              class="library-item"
+              data-type="artist"
+              data-added="2026-05-20"
+              data-creator="Trúc Nhân"
+            >
               <img
                 src="placeholder.svg?height=48&width=48"
                 alt="Trúc Nhân"
@@ -105,11 +218,18 @@
               />
               <div class="item-info">
                 <div class="item-title">Trúc Nhân</div>
-                <div class="item-subtitle">Artist</div>
+                <div class="item-subtitle">
+                  <span class="subtitle-type">Artist</span>
+                </div>
               </div>
             </div>
 
-            <div class="library-item">
+            <div
+              class="library-item"
+              data-type="playlist"
+              data-added="2026-07-05"
+              data-creator="Han"
+            >
               <img
                 src="placeholder.svg?height=48&width=48"
                 alt="24.03"
@@ -117,11 +237,19 @@
               />
               <div class="item-info">
                 <div class="item-title">24.03</div>
-                <div class="item-subtitle">Playlist • Han</div>
+                <div class="item-subtitle">
+                  <span class="subtitle-type">Playlist</span>
+                  <span class="subtitle-extra"> • Han</span>
+                </div>
               </div>
             </div>
 
-            <div class="library-item">
+            <div
+              class="library-item"
+              data-type="artist"
+              data-added="2026-04-10"
+              data-creator="Thùy Chi"
+            >
               <img
                 src="placeholder.svg?height=48&width=48"
                 alt="Thùy Chi"
@@ -129,7 +257,9 @@
               />
               <div class="item-info">
                 <div class="item-title">Thùy Chi</div>
-                <div class="item-subtitle">Artist</div>
+                <div class="item-subtitle">
+                  <span class="subtitle-type">Artist</span>
+                </div>
               </div>
             </div>
           </div>
@@ -141,7 +271,10 @@
         <header class="main-header">
           <div class="search-container">
             <div class="search-box">
-              <button class="home-btn">
+              <button
+                class="home-btn"
+                data-tooltip="Trang chủ"
+              >
                 <i class="fas fa-home"></i>
               </button>
               <div class="search-input-wrapper">
@@ -163,6 +296,7 @@
               <button
                 class="user-avatar"
                 id="userAvatar"
+                data-tooltip="Tài khoản"
               >
                 <img
                   src="placeholder.svg?height=32&width=32"
@@ -494,19 +628,34 @@
 
         <div class="player-center">
           <div class="player-controls">
-            <button class="control-btn active">
+            <button
+              class="control-btn active"
+              data-tooltip="Bật tính năng trộn bài hát"
+            >
               <i class="fas fa-random"></i>
             </button>
-            <button class="control-btn">
+            <button
+              class="control-btn"
+              data-tooltip="Trước"
+            >
               <i class="fas fa-step-backward"></i>
             </button>
-            <button class="control-btn play-btn">
+            <button
+              class="control-btn play-btn"
+              data-tooltip="Phát"
+            >
               <i class="fas fa-pause"></i>
             </button>
-            <button class="control-btn">
+            <button
+              class="control-btn"
+              data-tooltip="Tiếp"
+            >
               <i class="fas fa-step-forward"></i>
             </button>
-            <button class="control-btn">
+            <button
+              class="control-btn"
+              data-tooltip="Kích hoạt chế độ lặp lại"
+            >
               <i class="fas fa-redo"></i>
             </button>
           </div>
@@ -524,11 +673,17 @@
         </div>
 
         <div class="player-right">
-          <button class="control-btn">
+          <button
+            class="control-btn"
+            data-tooltip="Lời bài hát"
+          >
             <i class="fas fa-microphone"></i>
           </button>
           <div class="volume-container">
-            <button class="control-btn">
+            <button
+              class="control-btn"
+              data-tooltip="Tắt tiếng"
+            >
               <i class="fas fa-volume-down"></i>
             </button>
             <div class="volume-bar">
@@ -539,7 +694,10 @@
               <div class="volume-handle"></div>
             </div>
           </div>
-          <button class="control-btn">
+          <button
+            class="control-btn"
+            data-tooltip="Bật chế độ Toàn màn hình"
+          >
             <i class="fas fa-expand"></i>
           </button>
         </div>
@@ -682,7 +840,16 @@
         </div>
       </div>
     </div>
+
     <div id="toast"></div>
+    <div
+      class="tooltip-popup"
+      id="tooltipPopup"
+    ></div>
+    <div
+      class="library-hover-card"
+      id="libraryHoverCard"
+    ></div>
     <script
       src="main.js"
       type="module"

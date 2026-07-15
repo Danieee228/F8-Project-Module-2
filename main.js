@@ -253,6 +253,381 @@ document.addEventListener("DOMContentLoaded", async () => {
   updateAuthUI();
 });
 
+// Toggle list/grid view
+document.addEventListener("DOMContentLoaded", function () {
+  const sortBtn = document.getElementById("sortBtn");
+  const sortBtnLabel = document.getElementById("sortBtnLabel");
+  const sortBtnIcon = sortBtn.querySelector("i");
+  const sortMenu = document.getElementById("sortMenu");
+  const sortOptions = document.querySelectorAll(".sort-option");
+  const viewModeBtns = document.querySelectorAll(".view-mode-btn");
+  const libraryContent = document.querySelector(".library-content");
+
+  sortBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    sortMenu.classList.toggle("show");
+  });
+
+  document.addEventListener("click", function (e) {
+    if (!sortMenu.contains(e.target) && e.target !== sortBtn) {
+      sortMenu.classList.remove("show");
+    }
+  });
+
+  sortOptions.forEach((option) => {
+    option.addEventListener("click", function () {
+      sortOptions.forEach((o) => o.classList.remove("active"));
+      option.classList.add("active");
+      applySortOrder(option.dataset.sort);
+
+      const label = option.childNodes[0].textContent.trim();
+      sortBtnLabel.textContent = label;
+      sortBtn.dataset.tooltip = label;
+    });
+  });
+
+  function applySortOrder(sortType) {
+    const items = Array.from(document.querySelectorAll(".library-item"));
+
+    items.sort((a, b) => {
+      if (sortType === "alphabetical") {
+        return a
+          .querySelector(".item-title")
+          .textContent.localeCompare(
+            b.querySelector(".item-title").textContent,
+          );
+      }
+      if (sortType === "creator") {
+        return (a.dataset.creator || "").localeCompare(b.dataset.creator || "");
+      }
+      if (sortType === "recently-added") {
+        return new Date(b.dataset.added) - new Date(a.dataset.added);
+      }
+      return 0;
+    });
+
+    items.forEach((item) => libraryContent.appendChild(item));
+  }
+
+  const viewIcons = {
+    compact: "fa-bars",
+    list: "fa-list",
+    "grid-small": "fa-th",
+    "grid-large": "fa-th-large",
+  };
+
+  viewModeBtns.forEach((btn) => {
+    btn.addEventListener("click", function () {
+      viewModeBtns.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      libraryContent.classList.remove(
+        "view-compact",
+        "view-list",
+        "view-grid-small",
+        "view-grid-large",
+      );
+      libraryContent.classList.add(`view-${btn.dataset.view}`);
+      localStorage.setItem("libraryView", btn.dataset.view);
+
+      sortBtnIcon.className = `fas ${viewIcons[btn.dataset.view]}`;
+    });
+  });
+
+  const savedView = localStorage.getItem("libraryView") || "list";
+  libraryContent.classList.add(`view-${savedView}`);
+  viewModeBtns.forEach((b) => {
+    b.classList.toggle("active", b.dataset.view === savedView);
+  });
+  sortBtnIcon.className = `fas ${viewIcons[savedView]}`;
+});
+
+// Disable Context-menu
+document.addEventListener("DOMContentLoaded", function () {
+  document.addEventListener("contextmenu", function (e) {
+    const isEditable = e.target.closest(
+      "input, textarea, [contenteditable='true']",
+    );
+
+    if (!isEditable) {
+      e.preventDefault();
+    }
+  });
+});
+
+// Filter Playlist/Artist
+document.addEventListener("DOMContentLoaded", function () {
+  const navTabs = document.querySelectorAll(".nav-tab");
+  const searchInput = document.querySelector(".library-search-input");
+
+  function getActiveTypeFilter() {
+    const activeTab = document.querySelector(".nav-tab.active");
+    if (!activeTab) return null;
+    return activeTab.textContent.trim().toLowerCase() === "playlists"
+      ? "playlist"
+      : "artist";
+  }
+
+  function applyLibraryFilters() {
+    const typeFilter = getActiveTypeFilter();
+    const query = (searchInput?.value || "").toLowerCase().trim();
+    const libraryItems = document.querySelectorAll(".library-item");
+
+    libraryItems.forEach((item) => {
+      const matchesType = !typeFilter || item.dataset.type === typeFilter;
+
+      const title =
+        item.querySelector(".item-title")?.textContent.toLowerCase() || "";
+      const subtitle =
+        item.querySelector(".item-subtitle")?.textContent.toLowerCase() || "";
+      const matchesSearch =
+        !query || title.includes(query) || subtitle.includes(query);
+
+      item.style.display = matchesType && matchesSearch ? "flex" : "none";
+    });
+  }
+
+  navTabs.forEach((tab) => {
+    tab.addEventListener("click", function () {
+      const isAlreadyActive = tab.classList.contains("active");
+      navTabs.forEach((t) => t.classList.remove("active"));
+      if (!isAlreadyActive) tab.classList.add("active");
+      applyLibraryFilters();
+    });
+  });
+
+  if (searchInput) {
+    searchInput.addEventListener("input", applyLibraryFilters);
+  }
+});
+
+// Tooltip
+document.addEventListener("DOMContentLoaded", function () {
+  const tooltip = document.getElementById("tooltipPopup");
+  let currentTarget = null;
+
+  function positionTooltip(target) {
+    const rect = target.getBoundingClientRect();
+    const tooltipRect = tooltip.getBoundingClientRect();
+    const gap = 8;
+
+    let left = rect.left + rect.width / 2 - tooltipRect.width / 2;
+    let top = rect.top - tooltipRect.height - gap;
+
+    if (top < 8) {
+      top = rect.bottom + gap;
+    }
+    const maxLeft = window.innerWidth - tooltipRect.width - 8;
+    left = Math.max(8, Math.min(left, maxLeft));
+
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${top}px`;
+  }
+
+  function showTooltip(target) {
+    const text = target.dataset.tooltip;
+    if (!text) return;
+
+    tooltip.textContent = text;
+    tooltip.classList.add("show");
+    currentTarget = target;
+    positionTooltip(target);
+  }
+
+  function hideTooltip() {
+    tooltip.classList.remove("show");
+    currentTarget = null;
+  }
+
+  document.addEventListener(
+    "mouseover",
+    function (e) {
+      const target = e.target.closest("[data-tooltip]");
+      if (target) showTooltip(target);
+    },
+    true,
+  );
+
+  document.addEventListener(
+    "mouseout",
+    function (e) {
+      const target = e.target.closest("[data-tooltip]");
+      if (target && target === currentTarget) hideTooltip();
+    },
+    true,
+  );
+
+  window.addEventListener("scroll", hideTooltip, true);
+  window.addEventListener("resize", hideTooltip);
+});
+
+// Item info for grid small
+document.addEventListener("DOMContentLoaded", function () {
+  const libraryContent = document.querySelector(".library-content");
+  const hoverCard = document.getElementById("libraryHoverCard");
+  let currentItem = null;
+
+  function positionHoverCard(item) {
+    const itemRect = item.getBoundingClientRect();
+    const cardRect = hoverCard.getBoundingClientRect();
+    const gap = 8;
+
+    let left = itemRect.right + gap;
+    const top = itemRect.top + itemRect.height / 2 - cardRect.height / 2;
+
+    if (left + cardRect.width > window.innerWidth - 8) {
+      left = itemRect.left - gap - cardRect.width;
+    }
+
+    hoverCard.style.left = `${Math.max(8, left)}px`;
+    hoverCard.style.top = `${top}px`;
+  }
+
+  function showHoverCard(item) {
+    const info = item.querySelector(".item-info");
+    if (!info) return;
+
+    hoverCard.innerHTML = info.innerHTML;
+    hoverCard.classList.add("show");
+    currentItem = item;
+    positionHoverCard(item);
+  }
+
+  function hideHoverCard() {
+    hoverCard.classList.remove("show");
+    currentItem = null;
+  }
+
+  libraryContent.addEventListener(
+    "mouseover",
+    function (e) {
+      if (!libraryContent.classList.contains("view-grid-small")) return;
+
+      const item = e.target.closest(".library-item");
+      if (item) showHoverCard(item);
+    },
+    true,
+  );
+
+  libraryContent.addEventListener(
+    "mouseout",
+    function (e) {
+      const item = e.target.closest(".library-item");
+      if (item && item === currentItem) hideHoverCard();
+    },
+    true,
+  );
+
+  window.addEventListener("scroll", hideHoverCard, true);
+  window.addEventListener("resize", hideHoverCard);
+});
+
+// Create contextmenu
+document.addEventListener("DOMContentLoaded", () => {
+  const contextMenu = document.createElement("div");
+  contextMenu.id = "customContextMenu";
+  contextMenu.className = "context-menu";
+  document.body.appendChild(contextMenu);
+
+  const libraryItems = document.querySelectorAll(".library-item");
+
+  libraryItems.forEach((item) => {
+    item.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const subtitleEl = item.querySelector(".item-subtitle");
+      if (!subtitleEl) return;
+
+      const subtitleText = subtitleEl.textContent.toLowerCase();
+      const isArtist = subtitleText.includes("artist");
+      const isPlaylist = subtitleText.includes("playlist");
+
+      if (!isArtist && !isPlaylist) {
+        contextMenu.classList.remove("show");
+        return;
+      }
+
+      let menuHTML = "";
+      if (isArtist) {
+        menuHTML = `<div class="context-menu-item" data-action="unfollow">Unfollow</div>`;
+      } else if (isPlaylist) {
+        menuHTML = `
+          <div class="context-menu-item" data-action="remove">Remove from profile</div>
+          <div class="context-menu-item" data-action="delete">Delete</div>
+        `;
+      }
+      contextMenu.innerHTML = menuHTML;
+
+      let x = e.clientX;
+      let y = e.clientY;
+
+      contextMenu.style.visibility = "hidden";
+      contextMenu.classList.add("show");
+      const menuWidth = contextMenu.offsetWidth;
+      const menuHeight = contextMenu.offsetHeight;
+
+      if (x + menuWidth > window.innerWidth) {
+        x = window.innerWidth - menuWidth - 5;
+      }
+
+      if (y + menuHeight > window.innerHeight) {
+        y = window.innerHeight - menuHeight - 5;
+      }
+
+      contextMenu.style.left = `${x}px`;
+      contextMenu.style.top = `${y}px`;
+      contextMenu.style.visibility = "visible";
+    });
+  });
+
+  document.addEventListener("click", () => {
+    contextMenu.classList.remove("show");
+  });
+
+  document.addEventListener(
+    "scroll",
+    () => {
+      contextMenu.classList.remove("show");
+    },
+    { passive: true },
+  );
+});
+
+// Search
+document.addEventListener("DOMContentLoaded", () => {
+  const searchWrapper = document.querySelector(".library-search-wrapper");
+  const searchBtn = document.querySelector(
+    ".library-search-wrapper .search-library-btn",
+  );
+  const searchInput = document.querySelector(".library-search-input");
+
+  if (searchBtn && searchWrapper && searchInput) {
+    searchBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+
+      searchWrapper.classList.toggle("expanded");
+
+      if (searchWrapper.classList.contains("expanded")) {
+        searchInput.focus();
+      } else {
+        searchInput.value = "";
+        searchInput.dispatchEvent(new Event("input"));
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (
+        !searchWrapper.contains(e.target) &&
+        searchWrapper.classList.contains("expanded") &&
+        searchInput.value.trim() === ""
+      ) {
+        searchWrapper.classList.remove("expanded");
+      }
+    });
+  }
+});
+
 // UpdateAuth
 export function updateAuthUI() {
   const authButtons = document.querySelector(".auth-buttons");
@@ -279,6 +654,10 @@ export function updateAuthUI() {
           displayName,
         )}&background=random&color=fff`;
         userAvatarImg.alt = displayName;
+      }
+      const userAvatarEl = document.getElementById("userAvatar");
+      if (userAvatarEl) {
+        userAvatarEl.dataset.tooltip = displayName;
       }
     }
   } else {
