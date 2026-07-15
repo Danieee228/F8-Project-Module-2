@@ -628,6 +628,141 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
+//Get Playlist/ Artist home page
+document.addEventListener("DOMContentLoaded", () => {
+  const hitsGrid = document.getElementById("hitsGrid");
+  const artistsGrid = document.getElementById("artistsGrid");
+
+  if (!hitsGrid || !artistsGrid) return;
+
+  const FALLBACK_IMAGE = "placeholder.svg?height=160&width=160";
+  const SKELETON_COUNT = 6;
+
+  function renderSkeleton(container, count, skeletonClass) {
+    container.innerHTML = Array.from({ length: count })
+      .map(
+        () => `
+        <div class="${skeletonClass}">
+          <div class="skeleton-cover"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line short"></div>
+        </div>
+      `,
+      )
+      .join("");
+  }
+
+  function renderEmpty(container, message) {
+    container.innerHTML = `
+      <div class="section-state">
+        <i class="fas fa-music"></i>
+        <p>${message}</p>
+      </div>
+    `;
+  }
+
+  function renderError(container, onRetry) {
+    container.innerHTML = `
+      <div class="section-state">
+        <i class="fas fa-triangle-exclamation"></i>
+        <p>Không tải được dữ liệu. Vui lòng thử lại.</p>
+        <button type="button" class="section-retry-btn">Thử lại</button>
+      </div>
+    `;
+    const retryBtn = container.querySelector(".section-retry-btn");
+    if (retryBtn) retryBtn.addEventListener("click", onRetry);
+  }
+
+  function renderHitCard(playlist) {
+    const cover = playlist.image_url || FALLBACK_IMAGE;
+    const subtitle =
+      playlist.description ||
+      (playlist.user_display_name || playlist.user_username
+        ? `By ${playlist.user_display_name || playlist.user_username}`
+        : "Playlist");
+
+    return `
+      <div class="hit-card" data-playlist-id="${playlist.id}">
+        <div class="hit-card-cover">
+          <img
+            src="${cover}"
+            alt="${playlist.name}"
+            onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
+          />
+          <button class="hit-play-btn" type="button" aria-label="Play ${playlist.name}">
+            <i class="fas fa-play"></i>
+          </button>
+        </div>
+        <div class="hit-card-info">
+          <h3 class="hit-card-title">${playlist.name}</h3>
+          <p class="hit-card-artist">${subtitle}</p>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderArtistCard(artist) {
+    const cover = artist.image_url || FALLBACK_IMAGE;
+
+    return `
+      <div class="artist-card" data-artist-id="${artist.id}">
+        <div class="artist-card-cover">
+          <img
+            src="${cover}"
+            alt="${artist.name}"
+            onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
+          />
+          <button class="artist-play-btn" type="button" aria-label="Play ${artist.name}">
+            <i class="fas fa-play"></i>
+          </button>
+        </div>
+        <div class="artist-card-info">
+          <h3 class="artist-card-name">${artist.name}</h3>
+          <p class="artist-card-type">Artist</p>
+        </div>
+      </div>
+    `;
+  }
+
+  async function loadHits() {
+    renderSkeleton(hitsGrid, SKELETON_COUNT, "hit-card-skeleton");
+    try {
+      const res = await httpRequest.get("playlists?limit=6");
+      const playlists = res?.playlists || [];
+
+      if (playlists.length === 0) {
+        renderEmpty(hitsGrid, "Chưa có playlist nào.");
+        return;
+      }
+
+      hitsGrid.innerHTML = playlists.map(renderHitCard).join("");
+    } catch (error) {
+      console.log(error);
+      renderError(hitsGrid, loadHits);
+    }
+  }
+
+  async function loadArtists() {
+    renderSkeleton(artistsGrid, SKELETON_COUNT, "artist-card-skeleton");
+    try {
+      const res = await httpRequest.get("artists?limit=6");
+      const artists = res?.artists || [];
+
+      if (artists.length === 0) {
+        renderEmpty(artistsGrid, "Chưa có nghệ sĩ nào.");
+        return;
+      }
+
+      artistsGrid.innerHTML = artists.map(renderArtistCard).join("");
+    } catch (error) {
+      console.log(error);
+      renderError(artistsGrid, loadArtists);
+    }
+  }
+
+  Promise.allSettled([loadHits(), loadArtists()]);
+});
+
 // UpdateAuth
 export function updateAuthUI() {
   const authButtons = document.querySelector(".auth-buttons");
